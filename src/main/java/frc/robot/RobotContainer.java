@@ -21,11 +21,17 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
-import frc.robot.generated.TunerConstants;
+import frc.robot.generated.TunerConstants2;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.HarvesterSubsystem;
+import frc.robot.subsystems.ShooterSubsytem;
 
 public class RobotContainer {
-    private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
+    //motor imports
+    private final ShooterSubsytem shooter = new ShooterSubsytem();
+    private final HarvesterSubsystem harvester = new HarvesterSubsystem();
+
+    private double MaxSpeed = 1.0 * TunerConstants2.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
 
     /* Setting up bindings for necessary control of the swerve drive platform */
@@ -39,7 +45,7 @@ public class RobotContainer {
 
     private final CommandXboxController joystick = new CommandXboxController(0);
 
-    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+    public final CommandSwerveDrivetrain drivetrain = TunerConstants2.createDrivetrain();
 
     public RobotContainer() {
 
@@ -52,7 +58,8 @@ public class RobotContainer {
         configureBindings();
     }
 
-    private void configureBindings() {
+    private void configureBindings()
+    {
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
@@ -87,6 +94,22 @@ public class RobotContainer {
         joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
         drivetrain.registerTelemetry(logger::telemeterize);
+
+
+        //Running Motor
+        
+        //Runs the Rev
+        joystick.y().whileTrue(
+            harvester.startEnd(
+                () -> harvester.runShooter(), // Start action
+                () -> harvester.stopShooter() // End action
+            ));
+        //Runs the Talon 
+        joystick.x().whileTrue(
+            shooter.startEnd(
+                () -> shooter.runShooter(), // Start action
+                () -> shooter.stopShooter() // End action
+            ));
     }
 
     public Command getAutonomousCommand() {
